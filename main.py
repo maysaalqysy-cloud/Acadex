@@ -2,11 +2,20 @@ import streamlit as st
 import requests
 import json
 
-API_KEY = st.secrets["DIFY_API_KEY"]
-BASE_URL = "https://api.dify.ai/v1"
-
 st.set_page_config(page_title="مساعد Acadex الذكي", page_icon="🎓")
 st.title("🎓 مساعد Acadex الذكي")
+
+# قراءة المفتاح من Secrets أو من الشريط الجانبي كخيار احتياطي
+default_key = st.secrets.get("DIFY_API_KEY", "")
+with st.sidebar:
+    st.header("⚙️ الإعدادات")
+    api_key = st.text_input("مفتاح Dify API", value=default_key, type="password")
+    if st.button("مسح المحادثة"):
+        st.session_state.messages = []
+        st.session_state.conversation_id = ""
+        st.rerun()
+
+BASE_URL = "https://api.dify.ai/v1"
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
@@ -20,13 +29,17 @@ for msg in st.session_state.messages:
 uploaded_file = st.file_uploader("ارفق صورة (اختياري)", type=["png", "jpg", "jpeg"])
 
 if prompt := st.chat_input("اكتب سؤالك هنا..."):
+    if not api_key:
+        st.warning("الرجاء إدخال مفتاح Dify API في القائمة الجانبية أو في Secrets.")
+        st.stop()
+
     st.session_state.messages.append({"role": "user", "content": prompt})
     with st.chat_message("user"):
         st.markdown(prompt)
         if uploaded_file:
             st.image(uploaded_file, width=250)
 
-    headers = {"Authorization": f"Bearer {API_KEY}"}
+    headers = {"Authorization": f"Bearer {api_key.strip()}"}
     files_payload = []
 
     if uploaded_file is not None:
