@@ -1,7 +1,6 @@
 import streamlit as st
 import requests
-
-API_KEY = "app-CTGPhLFJOD1mpFXEdmqCY8QN"
+API_KEY = st.secrets["DIFY_API_KEY"]
 BASE_URL = "https://api.dify.ai/v1"
 
 st.set_page_config(page_title="Acadex AI", page_icon="🎓")
